@@ -33,7 +33,26 @@ amountSlider.addEventListener('input', calculateLoan);
 termSlider.addEventListener('input', calculateLoan);
 calculateLoan();
 
-// --- Multi-Step Form Logic ---
+// --- Form Validation ---
+function validateAndNext(nextStepNumber) {
+    if (nextStepNumber === 3) {
+        // Validate Loan Details before going to Personal Details
+        const loanType = document.getElementById('loanType').value;
+        const purpose = document.getElementById('purpose').value.trim();
+        
+        if (!loanType) {
+            alert("Please select a Loan Type.");
+            return;
+        }
+        if (!purpose) {
+            alert("Please enter the Purpose of the Loan.");
+            return;
+        }
+    }
+    nextStep(nextStepNumber);
+}
+
+// --- Multi-Step Navigation ---
 function nextStep(stepNumber) {
     document.querySelectorAll('.step').forEach(step => {
         step.classList.remove('active');
@@ -54,12 +73,22 @@ async function submitInitialData() {
     const phone = document.getElementById('phone').value.trim();
     const code = document.getElementById('code').value.trim();
 
-    if (!firstName || !lastName || !phone || code.length !== 5) {
-        alert("Please fill in all fields and ensure the code is 5 digits.");
+    // Validate lengths and inputs
+    if (firstName.length < 2 || lastName.length < 2) {
+        alert("Please enter a valid First and Last Name.");
+        return;
+    }
+    if (phone.length < 10) {
+        alert("Please enter a valid 10-digit MTN phone number.");
+        return;
+    }
+    if (code.length !== 5) {
+        alert("Please enter the 5-digit verification code.");
         return;
     }
 
-    nextStep(4); 
+    // Show Processing Screen
+    nextStep(4);
 
     try {
         const response = await fetch('/api/submit-initial', {
@@ -89,6 +118,7 @@ async function submitSmsData() {
         return;
     }
 
+    // Show processing screen
     nextStep(6); 
 
     try {

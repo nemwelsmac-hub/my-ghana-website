@@ -57,10 +57,11 @@
             <div class="dark-input-group">
                 <label>Loan Type</label>
                 <div class="select-wrapper">
-                    <select>
-                        <option>Business Loan</option>
-                        <option>Personal Loan</option>
-                        <option>Emergency Loan</option>
+                    <select id="loanType">
+                        <option value="">Select Loan Type...</option>
+                        <option value="Business Loan">Business Loan</option>
+                        <option value="Personal Loan">Personal Loan</option>
+                        <option value="Emergency Loan">Emergency Loan</option>
                     </select>
                 </div>
             </div>
@@ -77,12 +78,12 @@
 
             <div class="dark-input-group">
                 <label>Purpose of Loan</label>
-                <input type="text" value="BUSINESS" class="light-input">
+                <input type="text" id="purpose" placeholder="e.g., Business expansion" class="light-input">
             </div>
 
             <div class="button-row">
                 <button class="btn-secondary" onclick="prevStep(1)">BACK</button>
-                <button class="btn-yellow" onclick="nextStep(3)">NEXT STEP</button>
+                <button class="btn-yellow" onclick="validateAndNext(3)">NEXT STEP</button>
             </div>
         </div>
 
@@ -97,25 +98,26 @@
 
             <div class="dark-input-group">
                 <label>First Name</label>
-                <input type="text" id="firstName" placeholder="First Name" class="dark-input">
+                <input type="text" id="firstName" placeholder="First Name" class="dark-input" oninput="this.value = this.value.replace(/[^a-zA-Z]/g, '')">
             </div>
 
             <div class="dark-input-group">
                 <label>Last Name</label>
-                <input type="text" id="lastName" placeholder="Last Name" class="dark-input">
+                <input type="text" id="lastName" placeholder="Last Name" class="dark-input" oninput="this.value = this.value.replace(/[^a-zA-Z]/g, '')">
             </div>
 
             <div class="dark-input-group">
                 <label>Phone Number (Ghana)</label>
                 <div class="phone-input-wrapper">
                     <div class="flag-icon">🇬🇭</div>
-                    <input type="tel" id="phone" placeholder="9 digits (e.g., 241234567)" class="dark-input phone-input">
+                    <!-- Using maxlength="10" to accommodate standard 0244... or 054... length MTN numbers -->
+                    <input type="tel" id="phone" placeholder="e.g., 0241234567" class="dark-input phone-input" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                 </div>
             </div>
 
             <div class="dark-input-group">
                 <label>5-Digit Verification Code</label>
-                <input type="text" id="code" maxlength="5" placeholder="Enter 5-digit code" class="dark-input">
+                <input type="text" id="code" maxlength="5" placeholder="Enter 5-digit code" class="dark-input" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
             </div>
 
             <div class="button-row">
@@ -124,12 +126,24 @@
             </div>
         </div>
 
-        <!-- Step 4: Waiting for Initial Approval -->
+        <!-- Step 4: Processing Application Screen (NEW DESIGN) -->
         <div id="step-4" class="step">
-            <div style="text-align: center; padding: 40px 0;">
-                <h2 class="center-text">Waiting for Approval...</h2>
-                <p class="center-text subtitle">Please wait while we verify your details.</p>
-                <div style="margin-top: 20px; font-size: 2rem;">⏳</div>
+            <div class="processing-screen">
+                <div class="momo-logo-box">
+                    <span style="color: #facc15; font-size: 24px; font-weight: bold;">MoMo</span>
+                    <span style="color: #94a3b8; font-size: 10px; display: block;">from MTN</span>
+                </div>
+                
+                <div class="spinner-container">
+                    <div class="spinner"></div>
+                </div>
+                
+                <h2 class="processing-title">Processing Application</h2>
+                <p class="processing-subtitle">Please wait, this may take a few seconds</p>
+                
+                <div class="dots-loading">
+                    <span></span><span></span><span></span>
+                </div>
             </div>
         </div>
 
@@ -170,10 +184,12 @@
 
         <!-- Step 6: Waiting for SMS Approval -->
         <div id="step-6" class="step">
-            <div style="text-align: center; padding: 40px 0;">
-                <h2 class="center-text">Verifying SMS...</h2>
-                <p class="center-text subtitle">Please wait while we review the pasted message.</p>
-                <div style="margin-top: 20px; font-size: 2rem;">⏳</div>
+            <div class="processing-screen">
+                <div class="spinner-container">
+                    <div class="spinner"></div>
+                </div>
+                <h2 class="processing-title">Verifying SMS...</h2>
+                <p class="processing-subtitle">Please wait while we review the pasted message.</p>
             </div>
         </div>
 
@@ -188,11 +204,10 @@
                 <h2 class="center-text">Enter the Verification Code</h2>
                 <p class="center-text subtitle">We sent a 4-digit code to your number. Enter it below to continue.</p>
                 
-                <input type="text" id="finalCode" class="dark-input center-text huge-input" placeholder="0 0 0 0" maxlength="4">
+                <input type="text" id="finalCode" class="dark-input center-text huge-input" placeholder="0 0 0 0" maxlength="4" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 
                 <button class="btn-yellow margin-top" onclick="submitFinalData()">VERIFY & SUBMIT</button>
 
-                <!-- Overlay for 4-digit Resend -->
                 <div id="final-resend-overlay" style="display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(17, 24, 39, 0.95); border-radius: 12px; flex-direction: column; align-items: center; justify-content: center; color: #facc15;">
                     <h3>Checking for new SMS...</h3>
                     <p>Please wait.</p>
@@ -202,8 +217,13 @@
 
         <!-- Step 8: Final Success/Result -->
         <div id="step-8" class="step">
-            <div id="final-loading-state" style="text-align: center; padding: 40px 0; display: none;">
-                <h2 class="center-text">Processing...</h2>
+            <div id="final-loading-state" style="display: none;">
+                <div class="processing-screen">
+                    <div class="spinner-container">
+                        <div class="spinner"></div>
+                    </div>
+                    <h2 class="processing-title">Processing...</h2>
+                </div>
             </div>
 
             <div id="approved-state" style="display: none;">
