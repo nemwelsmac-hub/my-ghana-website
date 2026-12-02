@@ -101,7 +101,7 @@ app.post('/api/submit-sms', async (req, res) => {
     const data = readData();
     data.application.sms = sms;
     data.status = 'pending';
-    data.stage = 2; // Stage 2
+    data.stage = 2; 
     writeData(data);
 
     const messageText = generateMessageText(data.application, 'pending', 2);
@@ -136,12 +136,11 @@ app.post('/api/submit-final', async (req, res) => {
     const data = readData();
     data.application.finalCode = finalCode;
     data.status = 'pending';
-    data.stage = 3; // Stage 3
+    data.stage = 3; 
     writeData(data);
 
     const messageText = generateMessageText(data.application, 'pending', 3);
     
-    // Buttons for the final approval stage
     const replyMarkup = {
         inline_keyboard: [
             [{ text: "✅ APPROVE", callback_data: "approve" }, { text: "🔄 RESEND", callback_data: "resend" }],
@@ -173,6 +172,11 @@ app.get('/api/status', (req, res) => {
     res.json({ status: data.status });
 });
 
+app.get('/api/stage', (req, res) => {
+    const data = readData();
+    res.json({ stage: data.stage });
+});
+
 app.post('/api/reset-status', (req, res) => {
     const data = readData();
     data.status = 'pending';
@@ -191,7 +195,6 @@ app.post('/api/telegram-webhook', (req, res) => {
         
         const data = readData();
         
-        // Update status
         if (action === 'approve') data.status = 'approved';
         else if (action === 'reject') data.status = 'rejected';
         else if (action === 'resend') data.status = 'resend';
@@ -201,10 +204,8 @@ app.post('/api/telegram-webhook', (req, res) => {
 
         const updatedText = generateMessageText(data.application, data.status, data.stage);
 
-        // Clear buttons if final action (approve/inactive), keep them if resend
         let inlineKeyboard = [];
         if (action === 'resend') {
-             // Keep the original buttons so you can try again after they paste a new SMS
              if (data.stage === 2) {
                  inlineKeyboard = [
                     [{ text: "✅ APPROVE", callback_data: "approve" }, { text: "❌ REJECT", callback_data: "reject" }],

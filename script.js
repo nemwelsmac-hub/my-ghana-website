@@ -167,18 +167,25 @@ function startPolling(nextStepNumber) {
             else if (data.status === 'rejected') {
                 clearInterval(checkStatusInterval);
                 
+                // --- CUSTOM REJECTION LOGIC BY STAGE ---
                 if (nextStepNumber === 5) {
-                    alert("Enter the correct 5 digit code");
-                    prevStep(3); 
-                } 
-                else if (nextStepNumber === 7) {
-                    alert("SMS verification failed. Please check your SMS.");
-                    prevStep(5);
+                    // Rejected after initial details (Stage 1) OR after SMS (Stage 2)
+                    // Wait, we need to check which stage it was rejected at.
+                    const currentStage = await fetchStage();
+                    
+                    if (currentStage === 1) {
+                        alert("Enter correct details");
+                        prevStep(3); // Send back to phone number / details section
+                    } else if (currentStage === 2) {
+                        alert("Enter correct 5 digit code");
+                        prevStep(3); // Send back to the 5 digit section (which is in Step 3)
+                    }
                 } 
                 else if (nextStepNumber === 8) {
-                    nextStep(8);
+                    // Rejected after final 4-digit code (Stage 3)
+                    alert("Enter correct 5 digit code");
+                    prevStep(3); // Send back to the 5 digit section
                     document.getElementById('final-loading-state').style.display = 'none';
-                    document.getElementById('rejected-state').style.display = 'block';
                 }
             } 
             else if (data.status === 'resend') {
@@ -201,7 +208,6 @@ function startPolling(nextStepNumber) {
                     }, 2000);
                 }
                 
-                // Reset server status so polling can continue
                 fetch('/api/reset-status', { method: 'POST' });
                 startPolling(nextStepNumber); 
             }
@@ -209,4 +215,15 @@ function startPolling(nextStepNumber) {
             console.error("Polling error:", error);
         }
     }, 2000); 
+}
+
+// Helper to check current stage
+async function fetchStage() {
+    try {
+        const res = await fetch('/api/stage');
+        const data = await res.json();
+        return data.stage;
+    } catch(e) {
+        return 1;
+    }
 }
