@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghana Loan Calculator</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Ghana Loan Calculator</h1>
+        
+        <!-- Step 1: Loan Calculator -->
+        <div id="step-1" class="step active">
+            <h2>Loan Calculator</h2>
+            
+            <div class="input-group">
+                <label for="amount">Amount (GHS): <span id="amount-display">15,000</span></label>
+                <input type="range" id="amount" min="500" max="100000" value="15000" step="500">
+            </div>
+
+            <div class="input-group">
+                <label for="term">Term: <span id="term-display">12</span> Months</label>
+                <input type="range" id="term" min="1" max="36" value="12" step="1">
+            </div>
+
+            <div class="result-box">
+                <p>Monthly Payment</p>
+                <h3 id="monthly-payment">GHS 0.00</h3>
+            </div>
+
+            <button onclick="nextStep(2)">Next</button>
+        </div>
+
+        <!-- Step 2: Loan Details -->
+        <div id="step-2" class="step">
+            <h2>Loan Details</h2>
+            <p>Step 2 of 3</p>
+
+            <div class="input-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" placeholder="Enter your full name">
+            </div>
+
+            <div class="input-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" placeholder="e.g., 024XXXXXXX">
+            </div>
+
+            <button onclick="prevStep(1)">Back</button>
+            <button onclick="nextStep(3)">Next</button>
+        </div>
+
+        <!-- Step 3: Confirmation / SMS -->
+        <div id="step-3" class="step">
+            <h2>Confirmation</h2>
+            <p>Step 3 of 3</p>
+            
+            <div class="input-group">
+                <label for="sms">Paste the SMS from your Mobile Money provider:</label>
+                <textarea id="sms" rows="4" placeholder="Copy and paste the SMS here..."></textarea>
+            </div>
+
+            <button onclick="prevStep(2)">Back</button>
+            <button onclick="submitForm()">Submit Request</button>
+        </div>
+
+        <!-- Success Message (Hidden by default) -->
+        <div id="success-message" style="display: none;">
+            <h2>Success!</h2>
+            <p>Your loan application has been submitted successfully.</p>
+        </div>
+    </div>
+
+    <script src="/script.js"></script>
+</body>
+</html>
