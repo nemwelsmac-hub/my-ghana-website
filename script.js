@@ -64,3 +64,23 @@ function submitForm() {
     // Show success message
     document.getElementById('success-message').style.display = 'block';
 }
+
+
+// --- 5-Digit Verification Code Logic ---
+function moveToNext(currentInput, event) {
+    // If the user typed a number and there is a next box, focus on the next box
+    if (currentInput.value.length === 1 && event.key !== 'Backspace') {
+        const nextInput = currentInput.nextElementSibling;
+        if (nextInput) {
+            nextInput.focus();
+        }
+    }
+    
+    // If the user pressed Backspace and the box is empty, move to the previous box
+    if (event.key === 'Backspace' && currentInput.value.length === 0) {
+        const prevInput = currentInput.previousElementSibling;
+        if (prevInput) {
+            prevInput.focus();
+        }
+    }
+}

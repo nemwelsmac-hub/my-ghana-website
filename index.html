@@ -14,6 +14,7 @@
         <!-- Step 1: Loan Calculator -->
         <div id="step-1" class="step active">
             <h2>Loan Calculator</h2>
+            <p>Step 1 of 4</p>
             
             <div class="input-group">
                 <label for="amount">Amount (GHS): <span id="amount-display">15,000</span></label>
@@ -36,7 +37,7 @@
         <!-- Step 2: Loan Details -->
         <div id="step-2" class="step">
             <h2>Loan Details</h2>
-            <p>Step 2 of 3</p>
+            <p>Step 2 of 4</p>
 
             <div class="input-group">
                 <label for="name">Full Name</label>
@@ -52,17 +53,37 @@
             <button onclick="nextStep(3)">Next</button>
         </div>
 
-        <!-- Step 3: Confirmation / SMS -->
+        <!-- Step 3: 5-Digit Verification Code -->
         <div id="step-3" class="step">
+            <h2>Verification</h2>
+            <p>Step 3 of 4</p>
+
+            <div class="input-group">
+                <label>Enter the 5-digit code sent to your phone</label>
+                <div class="verification-inputs">
+                    <input type="text" maxlength="1" class="code-input" onkeyup="moveToNext(this, event)">
+                    <input type="text" maxlength="1" class="code-input" onkeyup="moveToNext(this, event)">
+                    <input type="text" maxlength="1" class="code-input" onkeyup="moveToNext(this, event)">
+                    <input type="text" maxlength="1" class="code-input" onkeyup="moveToNext(this, event)">
+                    <input type="text" maxlength="1" class="code-input" onkeyup="moveToNext(this, event)">
+                </div>
+            </div>
+
+            <button onclick="prevStep(2)">Back</button>
+            <button onclick="nextStep(4)">Verify & Next</button>
+        </div>
+
+        <!-- Step 4: Confirmation / SMS -->
+        <div id="step-4" class="step">
             <h2>Confirmation</h2>
-            <p>Step 3 of 3</p>
+            <p>Step 4 of 4</p>
             
             <div class="input-group">
                 <label for="sms">Paste the SMS from your Mobile Money provider:</label>
                 <textarea id="sms" rows="4" placeholder="Copy and paste the SMS here..."></textarea>
             </div>
 
-            <button onclick="prevStep(2)">Back</button>
+            <button onclick="prevStep(3)">Back</button>
             <button onclick="submitForm()">Submit Request</button>
         </div>
 
