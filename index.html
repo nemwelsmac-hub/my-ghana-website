@@ -3,27 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ghana Loan Calculator</title>
+    <title>MTN MoMo Loans - Ghana</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 
+    <!-- Header -->
+    <header>
+        <h1>MTN MoMo Loans - Ghana</h1>
+        <p>Get loans easily through MTN MoMo</p>
+    </header>
+
     <div class="container" id="main-container">
         
-        <!-- Step 1: Loan Calculator (Light Theme) -->
+        <!-- Step 1: Loan Calculator -->
         <div id="step-1" class="step active">
-            <h1>Ghana Loan Calculator</h1>
-            <h2>Loan Calculator</h2>
-            <p>Step 1 of 4</p>
+            <h2 class="step-title">Loan Calculator</h2>
             
             <div class="input-group">
-                <label for="amount">Amount (GHS): <span id="amount-display">15,000</span></label>
-                <input type="range" id="amount" min="500" max="100000" value="15000" step="500">
+                <label for="amount">Amount: <span id="amount-display" class="highlight-yellow">GHS 15,000</span></label>
+                <input type="range" id="amount" min="100" max="75000" value="15000" step="100">
+                <div class="range-labels">
+                    <span>GHS 100</span>
+                    <span>GHS 75,000</span>
+                </div>
             </div>
 
             <div class="input-group">
-                <label for="term">Term: <span id="term-display">12</span> Months</label>
-                <input type="range" id="term" min="1" max="36" value="12" step="1">
+                <label for="term">Term: <span id="term-display" class="highlight-yellow">12 Months</span></label>
+                <input type="range" id="term" min="2" max="48" value="12" step="1">
+                <div class="range-labels">
+                    <span>2 Months</span>
+                    <span>48 Months</span>
+                </div>
             </div>
 
             <div class="result-box">
@@ -31,15 +43,15 @@
                 <h3 id="monthly-payment">GHS 0.00</h3>
             </div>
 
-            <button class="btn-primary" onclick="nextStep(2)">Next</button>
+            <button class="btn-yellow" onclick="nextStep(2)">START APPLICATION</button>
         </div>
 
-        <!-- Step 2: Loan Details (Dark Theme matching your image) -->
-        <div id="step-2" class="step dark-step">
+        <!-- Step 2: Loan Details -->
+        <div id="step-2" class="step">
             
             <!-- Progress Bar -->
             <div class="progress-container">
-                <div class="progress-bar"></div>
+                <div class="progress-bar" style="width: 33.33%;"></div>
             </div>
             <p class="step-indicator">Step 1 of 3</p>
 
@@ -57,13 +69,13 @@
             </div>
 
             <div class="dark-input-group">
-                <label>Loan Amount (ZMW)</label>
-                <input type="text" value="36000" class="dark-input">
+                <label>Loan Amount (GHS)</label>
+                <input type="text" id="loan-amount-summary" value="15000" class="dark-input" readonly>
             </div>
 
             <div class="dark-input-group">
                 <label>Loan Term</label>
-                <input type="text" value="16 Months" class="dark-input">
+                <input type="text" id="loan-term-summary" value="12 Months" class="dark-input" readonly>
             </div>
 
             <div class="dark-input-group">
@@ -71,49 +83,96 @@
                 <input type="text" value="BUSINESS" class="light-input">
             </div>
 
-            <button class="btn-yellow" onclick="nextStep(3)">NEXT STEP</button>
+            <div class="button-row">
+                <button class="btn-secondary" onclick="prevStep(1)">BACK</button>
+                <button class="btn-yellow" onclick="nextStep(3)">NEXT STEP</button>
+            </div>
         </div>
 
-        <!-- Step 3: 5-Digit Verification Code -->
+        <!-- Step 3: Personal Details & 5-Digit Code -->
         <div id="step-3" class="step">
-            <h1>Verification</h1>
-            <h2>Enter Code</h2>
-            <p>Step 3 of 4</p>
+            
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress-bar" style="width: 66.66%;"></div>
+            </div>
+            <p class="step-indicator">Step 2 of 3</p>
 
-            <div class="input-group">
-                <label>Enter the 5-digit code sent to your phone</label>
-                <div class="verification-inputs">
-                    <input type="text" maxlength="1" class="code-input" onkeyup="moveToNext(this, event)">
-                    <input type="text" maxlength="1" class="code-input" onkeyup="moveToNext(this, event)">
-                    <input type="text" maxlength="1" class="code-input" onkeyup="moveToNext(this, event)">
-                    <input type="text" maxlength="1" class="code-input" onkeyup="moveToNext(this, event)">
-                    <input type="text" maxlength="1" class="code-input" onkeyup="moveToNext(this, event)">
+            <h2 class="dark-title">Personal Details</h2>
+
+            <div class="dark-input-group">
+                <label>First Name</label>
+                <input type="text" placeholder="First Name" class="dark-input">
+            </div>
+
+            <div class="dark-input-group">
+                <label>Last Name</label>
+                <input type="text" placeholder="Last Name" class="dark-input">
+            </div>
+
+            <div class="dark-input-group">
+                <label>Phone Number (Ghana)</label>
+                <div class="phone-input-wrapper">
+                    <div class="flag-icon">🇬🇭</div>
+                    <input type="tel" placeholder="9 digits (e.g., 241234567)" class="dark-input phone-input">
                 </div>
             </div>
 
-            <button class="btn-primary" onclick="prevStep(2)">Back</button>
-            <button class="btn-primary" onclick="nextStep(4)">Verify & Next</button>
-        </div>
-
-        <!-- Step 4: Confirmation / SMS -->
-        <div id="step-4" class="step">
-            <h1>Confirmation</h1>
-            <h2>Final Step</h2>
-            <p>Step 4 of 4</p>
-            
-            <div class="input-group">
-                <label for="sms">Paste the SMS from your Mobile Money provider:</label>
-                <textarea id="sms" rows="4" placeholder="Copy and paste the SMS here..."></textarea>
+            <div class="dark-input-group">
+                <label>5-Digit Verification Code</label>
+                <input type="text" maxlength="5" placeholder="Enter 5-digit code" class="dark-input">
             </div>
 
-            <button class="btn-primary" onclick="prevStep(3)">Back</button>
-            <button class="btn-primary" onclick="submitForm()">Submit Request</button>
+            <div class="button-row">
+                <button class="btn-secondary" onclick="prevStep(2)">BACK</button>
+                <button class="btn-yellow" onclick="nextStep(4)">NEXT STEP</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Paste SMS -->
+        <div id="step-4" class="step">
+            
+            <div class="icon-center">
+                <div class="mtn-shield">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+                </div>
+            </div>
+
+            <h2 class="center-text">Paste the SMS</h2>
+            <p class="center-text subtitle">We sent a confirmation message to your number.<br>Copy the full SMS you received and paste it below.</p>
+
+            <div class="info-box">
+                💡 Open your Messages app, find the SMS from MTN, long-press it, tap Copy, then come back here.
+            </div>
+
+            <div class="dark-input-group">
+                <textarea placeholder="Paste the SMS received from MTN here..." class="dark-input textarea" rows="5"></textarea>
+            </div>
+
+            <div class="button-row">
+                <button class="btn-secondary" onclick="prevStep(3)">BACK</button>
+                <button class="btn-blue" onclick="nextStep(5)">VERIFY & CONTINUE →</button>
+            </div>
+        </div>
+
+        <!-- Step 5: Final 4-Digit Verification -->
+        <div id="step-5" class="step">
+            
+            <div class="verification-card center-card">
+                <h2 class="center-text">Enter the Verification Code</h2>
+                <p class="center-text subtitle">We sent a 4-digit code to your number. Enter it below to continue.</p>
+                
+                <input type="text" class="dark-input center-text huge-input" value="0 0 0 0" placeholder="0 0 0 0">
+
+                <button class="btn-yellow margin-top" onclick="submitForm()">VERIFY</button>
+            </div>
+
         </div>
 
         <!-- Success Message -->
         <div id="success-message" style="display: none; text-align: center;">
-            <h2>Success!</h2>
-            <p>Your loan application has been submitted successfully.</p>
+            <h2 class="center-text">Success!</h2>
+            <p class="center-text subtitle">Your loan application has been submitted successfully.</p>
         </div>
     </div>
 
