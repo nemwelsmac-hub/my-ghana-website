@@ -120,12 +120,11 @@
 
             <div class="button-row">
                 <button class="btn-secondary" onclick="prevStep(2)">BACK</button>
-                <!-- Changed to point to the initial submission function -->
                 <button class="btn-yellow" onclick="submitInitialData()">NEXT STEP</button>
             </div>
         </div>
 
-        <!-- Step 4: Waiting for Approval (Hidden Loading Screen) -->
+        <!-- Step 4: Waiting for Initial Approval -->
         <div id="step-4" class="step">
             <div style="text-align: center; padding: 40px 0;">
                 <h2 class="center-text">Waiting for Approval...</h2>
@@ -137,7 +136,7 @@
         <!-- Step 5: Paste SMS -->
         <div id="step-5" class="step">
             <div class="progress-container">
-                <div class="progress-bar" style="width: 80%;"></div>
+                <div class="progress-bar" style="width: 60%;"></div>
             </div>
             <p class="step-indicator">Step 3 of 5</p>
 
@@ -154,20 +153,35 @@
                 💡 Open your Messages app, find the SMS from MTN, long-press it, tap Copy, then come back here.
             </div>
 
-            <div class="dark-input-group">
+            <div class="dark-input-group" style="position: relative;">
                 <textarea id="smsText" placeholder="Paste the SMS received from MTN here..." class="dark-input textarea" rows="5"></textarea>
+                
+                <!-- Overlay for Resending State -->
+                <div id="resending-overlay" style="display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(17, 24, 39, 0.9); border-radius: 8px; border: 1px solid #facc15; flex-direction: column; align-items: center; justify-content: center; color: #facc15;">
+                    <h3>Checking for new SMS...</h3>
+                    <p>Please wait.</p>
+                </div>
             </div>
 
             <div class="button-row">
                 <button class="btn-secondary" onclick="prevStep(3)">BACK</button>
-                <button class="btn-blue" onclick="nextStep(6)">VERIFY & CONTINUE →</button>
+                <button class="btn-blue" onclick="submitSmsData()">VERIFY & CONTINUE →</button>
             </div>
         </div>
 
-        <!-- Step 6: Final Verification & Submit -->
+        <!-- Step 6: Waiting for SMS Approval -->
         <div id="step-6" class="step">
+            <div style="text-align: center; padding: 40px 0;">
+                <h2 class="center-text">Verifying SMS...</h2>
+                <p class="center-text subtitle">Please wait while we review the pasted message.</p>
+                <div style="margin-top: 20px; font-size: 2rem;">⏳</div>
+            </div>
+        </div>
+
+        <!-- Step 7: Final Verification & Submit -->
+        <div id="step-7" class="step">
             <div class="progress-container">
-                <div class="progress-bar" style="width: 100%;"></div>
+                <div class="progress-bar" style="width: 80%;"></div>
             </div>
             <p class="step-indicator">Step 4 of 5</p>
             
@@ -181,8 +195,8 @@
             </div>
         </div>
 
-        <!-- Step 7: Final Success/Result -->
-        <div id="step-7" class="step">
+        <!-- Step 8: Final Success/Result -->
+        <div id="step-8" class="step">
             <div id="final-loading-state" style="text-align: center; padding: 40px 0; display: none;">
                 <h2 class="center-text">Processing...</h2>
             </div>
