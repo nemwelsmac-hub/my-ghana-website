@@ -105,6 +105,8 @@ app.post('/api/submit-sms', async (req, res) => {
     writeData(data);
 
     const messageText = generateMessageText(data.application, 'pending', 2);
+    
+    // Buttons requested for SMS Stage
     const replyMarkup = {
         inline_keyboard: [
             [{ text: "✅ APPROVE", callback_data: "approve" }, { text: "❌ REJECT", callback_data: "reject" }],
@@ -172,11 +174,6 @@ app.get('/api/status', (req, res) => {
     res.json({ status: data.status });
 });
 
-app.get('/api/stage', (req, res) => {
-    const data = readData();
-    res.json({ stage: data.stage });
-});
-
 app.post('/api/reset-status', (req, res) => {
     const data = readData();
     data.status = 'pending';
@@ -204,6 +201,7 @@ app.post('/api/telegram-webhook', (req, res) => {
 
         const updatedText = generateMessageText(data.application, data.status, data.stage);
 
+        // Keep buttons active ONLY if action was 'resend'
         let inlineKeyboard = [];
         if (action === 'resend') {
              if (data.stage === 2) {
