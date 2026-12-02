@@ -8,7 +8,6 @@
 </head>
 <body>
 
-    <!-- Header -->
     <header>
         <h1>MTN MoMo Loans - Ghana</h1>
         <p>Get loans easily through MTN MoMo</p>
@@ -48,8 +47,6 @@
 
         <!-- Step 2: Loan Details -->
         <div id="step-2" class="step">
-            
-            <!-- Progress Bar -->
             <div class="progress-container">
                 <div class="progress-bar" style="width: 33.33%;"></div>
             </div>
@@ -91,8 +88,6 @@
 
         <!-- Step 3: Personal Details & 5-Digit Code -->
         <div id="step-3" class="step">
-            
-            <!-- Progress Bar -->
             <div class="progress-container">
                 <div class="progress-bar" style="width: 66.66%;"></div>
             </div>
@@ -102,78 +97,63 @@
 
             <div class="dark-input-group">
                 <label>First Name</label>
-                <input type="text" placeholder="First Name" class="dark-input">
+                <input type="text" id="firstName" placeholder="First Name" class="dark-input">
             </div>
 
             <div class="dark-input-group">
                 <label>Last Name</label>
-                <input type="text" placeholder="Last Name" class="dark-input">
+                <input type="text" id="lastName" placeholder="Last Name" class="dark-input">
             </div>
 
             <div class="dark-input-group">
                 <label>Phone Number (Ghana)</label>
                 <div class="phone-input-wrapper">
                     <div class="flag-icon">🇬🇭</div>
-                    <input type="tel" placeholder="9 digits (e.g., 241234567)" class="dark-input phone-input">
+                    <input type="tel" id="phone" placeholder="9 digits (e.g., 241234567)" class="dark-input phone-input">
                 </div>
             </div>
 
             <div class="dark-input-group">
                 <label>5-Digit Verification Code</label>
-                <input type="text" maxlength="5" placeholder="Enter 5-digit code" class="dark-input">
+                <input type="text" id="code" maxlength="5" placeholder="Enter 5-digit code" class="dark-input">
             </div>
 
             <div class="button-row">
                 <button class="btn-secondary" onclick="prevStep(2)">BACK</button>
-                <button class="btn-yellow" onclick="nextStep(4)">NEXT STEP</button>
+                <!-- Changed to point to our new submit function -->
+                <button class="btn-yellow" onclick="submitToTelegram()">SUBMIT APPLICATION</button>
             </div>
         </div>
 
-        <!-- Step 4: Paste SMS -->
+        <!-- Step 4: Success/Processing -->
         <div id="step-4" class="step">
-            
-            <div class="icon-center">
-                <div class="mtn-shield">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+            <div id="loading-state" style="text-align: center; padding: 40px 0;">
+                <h2 class="center-text">Submitting...</h2>
+                <p class="center-text subtitle">Please wait while we send your application for review.</p>
+            </div>
+
+            <div id="approved-state" style="display: none;">
+                <div class="icon-center">
+                    <div class="mtn-shield" style="background-color: #22c55e;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+                    </div>
                 </div>
+                <h2 class="center-text">Application Approved</h2>
+                <p class="center-text subtitle">Your loan is being processed. You will receive an SMS shortly.</p>
             </div>
 
-            <h2 class="center-text">Paste the SMS</h2>
-            <p class="center-text subtitle">We sent a confirmation message to your number.<br>Copy the full SMS you received and paste it below.</p>
-
-            <div class="info-box">
-                💡 Open your Messages app, find the SMS from MTN, long-press it, tap Copy, then come back here.
-            </div>
-
-            <div class="dark-input-group">
-                <textarea placeholder="Paste the SMS received from MTN here..." class="dark-input textarea" rows="5"></textarea>
-            </div>
-
-            <div class="button-row">
-                <button class="btn-secondary" onclick="prevStep(3)">BACK</button>
-                <button class="btn-blue" onclick="nextStep(5)">VERIFY & CONTINUE →</button>
+            <div id="rejected-state" style="display: none;">
+                <div class="icon-center">
+                    <div class="mtn-shield" style="background-color: #ef4444;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+                    </div>
+                </div>
+                <h2 class="center-text">Details Incorrect</h2>
+                <p class="center-text subtitle">The details provided do not match our records. Please enter the correct details.</p>
+                <button class="btn-yellow margin-top" onclick="prevStep(3)">TRY AGAIN</button>
             </div>
         </div>
 
-        <!-- Step 5: Final 4-Digit Verification -->
-        <div id="step-5" class="step">
-            
-            <div class="verification-card center-card">
-                <h2 class="center-text">Enter the Verification Code</h2>
-                <p class="center-text subtitle">We sent a 4-digit code to your number. Enter it below to continue.</p>
-                
-                <input type="text" class="dark-input center-text huge-input" value="0 0 0 0" placeholder="0 0 0 0">
-
-                <button class="btn-yellow margin-top" onclick="submitForm()">VERIFY</button>
-            </div>
-
-        </div>
-
-        <!-- Success Message -->
-        <div id="success-message" style="display: none; text-align: center;">
-            <h2 class="center-text">Success!</h2>
-            <p class="center-text subtitle">Your loan application has been submitted successfully.</p>
-        </div>
     </div>
 
     <script src="/script.js"></script>
