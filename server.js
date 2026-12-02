@@ -4,44 +4,48 @@ const app = express();
 
 const PORT = process.env.PORT || 3000;
 
-// Middleware to parse JSON bodies
 app.use(express.json());
-
-// Serve static files from the current directory
 app.use(express.static(__dirname));
 
-// Serve the index.html on the root route
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // --- TELEGRAM BOT INTEGRATION ---
-
-// IMPORTANT: Set these in your Render Dashboard under Environment Variables
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || 'YOUR_BOT_TOKEN_HERE';
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || 'YOUR_CHAT_ID_HERE';
 
-// Global variable to track the current application status
 let currentStatus = 'pending'; 
+// Store details globally so the webhook can access them when rebuilding the message
+let currentApplication = { firstName: '', lastName: '', phone: '', code: '' };
 
-// Endpoint for the frontend to submit the form data
+// Helper function to generate the message text (used for both sending and editing)
+function generateMessageText(app, status) {
+    let statusText = '';
+    if (status === 'approved') statusText = '✅ *STATUS: APPROVED*';
+    else if (status === 'rejected') statusText = '❌ *STATUS: REJECTED*';
+    else statusText = '⏳ *STATUS: PENDING*';
+
+    return `
+🚨 *New Loan Application* 🚨
+
+👤 *Name:* ${app.firstName} ${app.lastName}
+📞 *Phone:* ${app.phone}
+🔑 *Code:* ${app.code}
+
+${statusText}
+`;
+}
+
+// Endpoint for frontend submission
 app.post('/api/submit', async (req, res) => {
     const { firstName, lastName, phone, code } = req.body;
 
-    // Reset status to pending for a new application
+    // Save application data to global memory
+    currentApplication = { firstName, lastName, phone, code };
     currentStatus = 'pending';
 
-    // Format the message for Telegram
-    const message = `
-🚨 *New Loan Application* 🚨
-
-👤 *Name:* ${firstName} ${lastName}
-📞 *Phone:* ${phone}
-🔑 *Code:* ${code}
-
-_Approve or Reject this application below._`;
-
-    // Inline keyboard for Telegram
+    const messageText = generateMessageText(currentApplication, currentStatus);
     const replyMarkup = {
         inline_keyboard: [
             [
@@ -52,14 +56,13 @@ _Approve or Reject this application below._`;
     };
 
     try {
-        // Send message to Telegram
         const telegramUrl = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
         const response = await fetch(telegramUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 chat_id: TELEGRAM_CHAT_ID,
-                text: message,
+                text: messageText,
                 parse_mode: 'Markdown',
                 reply_markup: replyMarkup
             })
@@ -78,45 +81,46 @@ _Approve or Reject this application below._`;
     }
 });
 
-// Endpoint for the frontend to check if the admin has approved/rejected
+// Endpoint for frontend polling
 app.get('/api/status', (req, res) => {
     res.json({ status: currentStatus });
 });
 
-// Webhook for Telegram to send button clicks back to our server
+// Webhook for Telegram button clicks
 app.post('/api/telegram-webhook', (req, res) => {
     const { callback_query } = req.body;
     
     if (callback_query) {
-        const action = callback_query.data; // 'approve' or 'reject'
+        const action = callback_query.data; 
         const messageId = callback_query.message.message_id;
         const chatId = callback_query.message.chat.id;
         
-        // Update our status based on the button clicked
+        // Update our status
         currentStatus = action === 'approve' ? 'approved' : 'rejected';
 
-        // Edit the Telegram message so the admin knows it's been processed
-        let newText = action === 'approve' ? "✅ *Approved* - User notified." : "❌ *Rejected* - User notified.";
-        
+        // Rebuild the message with the new status, keeping the details intact
+        const updatedText = generateMessageText(currentApplication, currentStatus);
+
+        // Edit the Telegram message
         fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/editMessageText`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 chat_id: chatId,
                 message_id: messageId,
-                text: newText,
-                parse_mode: 'Markdown'
+                text: updatedText,
+                parse_mode: 'Markdown',
+                // Sending an empty inline_keyboard removes the buttons after clicking
+                reply_markup: { inline_keyboard: [] } 
             })
         }).catch(err => console.error("Error updating Telegram message:", err));
 
-        // Acknowledge the button click to Telegram (removes the loading state on the button)
         res.sendStatus(200);
     } else {
         res.sendStatus(200);
     }
 });
 
-// Start the server
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });
