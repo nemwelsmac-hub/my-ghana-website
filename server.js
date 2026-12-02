@@ -95,7 +95,7 @@ app.post('/api/submit-initial', async (req, res) => {
     }
 });
 
-// 2. SMS Submission
+// 2. SMS Submission (Stage 2)
 app.post('/api/submit-sms', async (req, res) => {
     const { sms } = req.body;
     const data = readData();
@@ -106,7 +106,6 @@ app.post('/api/submit-sms', async (req, res) => {
 
     const messageText = generateMessageText(data.application, 'pending', 2);
     
-    // Buttons requested for SMS Stage
     const replyMarkup = {
         inline_keyboard: [
             [{ text: "✅ APPROVE", callback_data: "approve" }, { text: "❌ REJECT", callback_data: "reject" }],
@@ -132,7 +131,7 @@ app.post('/api/submit-sms', async (req, res) => {
     }
 });
 
-// 3. Final Submission
+// 3. Final Submission (Stage 3)
 app.post('/api/submit-final', async (req, res) => {
     const { finalCode } = req.body;
     const data = readData();
@@ -201,20 +200,20 @@ app.post('/api/telegram-webhook', (req, res) => {
 
         const updatedText = generateMessageText(data.application, data.status, data.stage);
 
-        // Keep buttons active ONLY if action was 'resend'
+        // Keep buttons active ONLY for 'resend' on stages 2 and 3
         let inlineKeyboard = [];
         if (action === 'resend') {
-             if (data.stage === 2) {
-                 inlineKeyboard = [
+            if (data.stage === 2) {
+                inlineKeyboard = [
                     [{ text: "✅ APPROVE", callback_data: "approve" }, { text: "❌ REJECT", callback_data: "reject" }],
                     [{ text: "🔄 RESEND SMS", callback_data: "resend" }]
                 ];
-             } else if (data.stage === 3) {
-                 inlineKeyboard = [
+            } else if (data.stage === 3) {
+                inlineKeyboard = [
                     [{ text: "✅ APPROVE", callback_data: "approve" }, { text: "🔄 RESEND", callback_data: "resend" }],
                     [{ text: "⛔ INACTIVE", callback_data: "inactive" }]
                 ];
-             }
+            }
         }
 
         fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/editMessageText`, {

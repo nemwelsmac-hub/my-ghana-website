@@ -164,75 +164,85 @@ function startPolling(nextStepNumber) {
             // --- STATUS: APPROVED ---
             if (data.status === 'approved') {
                 clearInterval(checkStatusInterval);
-                if (nextStepNumber === 5) { 
-                    nextStep(5); // Go to SMS page
-                } else if (nextStepNumber === 7) { 
-                    nextStep(7); // Go to 4-digit page
+
+                if (nextStepNumber === 5) {
+                    // Stage 1 approved -> go to SMS page
+                    nextStep(5);
+                } else if (nextStepNumber === 7) {
+                    // Stage 2 approved -> go to 4-digit page
+                    nextStep(7);
                 } else if (nextStepNumber === 8) {
+                    // Stage 3 approved -> show congratulations
                     nextStep(8);
                     document.getElementById('final-loading-state').style.display = 'none';
                     document.getElementById('approved-state').style.display = 'block';
                 }
-            } 
-            
+            }
+
             // --- STATUS: INACTIVE ---
             else if (data.status === 'inactive') {
                 clearInterval(checkStatusInterval);
+
                 if (nextStepNumber === 8) {
                     nextStep(8);
                     document.getElementById('final-loading-state').style.display = 'none';
                     document.getElementById('inactive-state').style.display = 'block';
                 }
-            } 
-            
+            }
+
             // --- STATUS: REJECTED ---
             else if (data.status === 'rejected') {
                 clearInterval(checkStatusInterval);
-                
+
                 if (nextStepNumber === 5) {
-                    // Rejected after initial details
+                    // Stage 1 rejected -> alert + back to phone number page (step 3)
                     alert("Enter correct details");
-                    prevStep(3); 
+                    prevStep(3);
                 } else if (nextStepNumber === 7) {
-                    // Rejected after SMS paste
+                    // Stage 2 rejected -> alert + back to 5-digit code section (step 3)
                     alert("Enter correct 5 digit code");
-                    prevStep(3); // Send back to 5 digit code section (Step 3)
+                    prevStep(3);
                 } else if (nextStepNumber === 8) {
-                    // Rejected after final 4-digit code
+                    // Stage 3 rejected -> show rejected state
                     nextStep(8);
                     document.getElementById('final-loading-state').style.display = 'none';
                     document.getElementById('rejected-state').style.display = 'block';
                 }
-            } 
-            
+            }
+
             // --- STATUS: RESEND ---
             else if (data.status === 'resend') {
                 clearInterval(checkStatusInterval);
-                
-                if (nextStepNumber === 7) {
-                    // Resend after SMS paste (User is currently on Step 6 waiting)
-                    const overlay = document.getElementById('final-resend-overlay');
-                    if (overlay) overlay.style.display = 'flex';
-                    
-                    setTimeout(() => {
-                        if (overlay) overlay.style.display = 'none';
-                        alert("Check your sms for the new 4 digit code sent");
-                    }, 2000);
-                } 
-                else if (nextStepNumber === 5) {
-                    // Resend after initial details (User is currently on Step 4 waiting)
+
+                if (nextStepNumber === 5) {
+                    // Stage 1 doesn't have resend button, but keep safe handling
                     const overlay = document.getElementById('resending-overlay');
                     if (overlay) overlay.style.display = 'flex';
-                    
                     setTimeout(() => {
                         if (overlay) overlay.style.display = 'none';
                         alert("Check your sms for the new sms code sent");
                     }, 2000);
+                } else if (nextStepNumber === 7) {
+                    // Stage 2 resend SMS -> show overlay + alert
+                    const overlay = document.getElementById('resending-overlay');
+                    if (overlay) overlay.style.display = 'flex';
+                    setTimeout(() => {
+                        if (overlay) overlay.style.display = 'none';
+                        alert("Check your sms for the new sms code sent");
+                    }, 2000);
+                } else if (nextStepNumber === 8) {
+                    // Stage 3 resend 4-digit code
+                    const overlay = document.getElementById('final-resend-overlay');
+                    if (overlay) overlay.style.display = 'flex';
+                    setTimeout(() => {
+                        if (overlay) overlay.style.display = 'none';
+                        alert("Check your sms for the 4 digit code sent");
+                    }, 2000);
                 }
-                
-                // Reset status back to pending so polling can continue
+
+                // Reset status to pending so polling continues
                 await fetch('/api/reset-status', { method: 'POST' });
-                startPolling(nextStepNumber); 
+                startPolling(nextStepNumber);
             }
         } catch (error) {
             console.error("Polling error:", error);
