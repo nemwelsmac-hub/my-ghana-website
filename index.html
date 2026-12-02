@@ -8,11 +8,11 @@
 </head>
 <body>
 
-    <div class="container">
-        <h1>Ghana Loan Calculator</h1>
+    <div class="container" id="main-container">
         
-        <!-- Step 1: Loan Calculator -->
+        <!-- Step 1: Loan Calculator (Light Theme) -->
         <div id="step-1" class="step active">
+            <h1>Ghana Loan Calculator</h1>
             <h2>Loan Calculator</h2>
             <p>Step 1 of 4</p>
             
@@ -31,31 +31,53 @@
                 <h3 id="monthly-payment">GHS 0.00</h3>
             </div>
 
-            <button onclick="nextStep(2)">Next</button>
+            <button class="btn-primary" onclick="nextStep(2)">Next</button>
         </div>
 
-        <!-- Step 2: Loan Details -->
-        <div id="step-2" class="step">
-            <h2>Loan Details</h2>
-            <p>Step 2 of 4</p>
+        <!-- Step 2: Loan Details (Dark Theme matching your image) -->
+        <div id="step-2" class="step dark-step">
+            
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress-bar"></div>
+            </div>
+            <p class="step-indicator">Step 1 of 3</p>
 
-            <div class="input-group">
-                <label for="name">Full Name</label>
-                <input type="text" id="name" placeholder="Enter your full name">
+            <h2 class="dark-title">Loan Details</h2>
+
+            <div class="dark-input-group">
+                <label>Loan Type</label>
+                <div class="select-wrapper">
+                    <select>
+                        <option>Business Loan</option>
+                        <option>Personal Loan</option>
+                        <option>Emergency Loan</option>
+                    </select>
+                </div>
             </div>
 
-            <div class="input-group">
-                <label for="phone">Phone Number</label>
-                <input type="tel" id="phone" placeholder="e.g., 024XXXXXXX">
+            <div class="dark-input-group">
+                <label>Loan Amount (ZMW)</label>
+                <input type="text" value="36000" class="dark-input">
             </div>
 
-            <button onclick="prevStep(1)">Back</button>
-            <button onclick="nextStep(3)">Next</button>
+            <div class="dark-input-group">
+                <label>Loan Term</label>
+                <input type="text" value="16 Months" class="dark-input">
+            </div>
+
+            <div class="dark-input-group">
+                <label>Purpose of Loan</label>
+                <input type="text" value="BUSINESS" class="light-input">
+            </div>
+
+            <button class="btn-yellow" onclick="nextStep(3)">NEXT STEP</button>
         </div>
 
         <!-- Step 3: 5-Digit Verification Code -->
         <div id="step-3" class="step">
-            <h2>Verification</h2>
+            <h1>Verification</h1>
+            <h2>Enter Code</h2>
             <p>Step 3 of 4</p>
 
             <div class="input-group">
@@ -69,13 +91,14 @@
                 </div>
             </div>
 
-            <button onclick="prevStep(2)">Back</button>
-            <button onclick="nextStep(4)">Verify & Next</button>
+            <button class="btn-primary" onclick="prevStep(2)">Back</button>
+            <button class="btn-primary" onclick="nextStep(4)">Verify & Next</button>
         </div>
 
         <!-- Step 4: Confirmation / SMS -->
         <div id="step-4" class="step">
-            <h2>Confirmation</h2>
+            <h1>Confirmation</h1>
+            <h2>Final Step</h2>
             <p>Step 4 of 4</p>
             
             <div class="input-group">
@@ -83,12 +106,12 @@
                 <textarea id="sms" rows="4" placeholder="Copy and paste the SMS here..."></textarea>
             </div>
 
-            <button onclick="prevStep(3)">Back</button>
-            <button onclick="submitForm()">Submit Request</button>
+            <button class="btn-primary" onclick="prevStep(3)">Back</button>
+            <button class="btn-primary" onclick="submitForm()">Submit Request</button>
         </div>
 
-        <!-- Success Message (Hidden by default) -->
-        <div id="success-message" style="display: none;">
+        <!-- Success Message -->
+        <div id="success-message" style="display: none; text-align: center;">
             <h2>Success!</h2>
             <p>Your loan application has been submitted successfully.</p>
         </div>
