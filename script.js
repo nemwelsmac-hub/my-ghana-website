@@ -45,30 +45,27 @@ function prevStep(stepNumber) {
     nextStep(stepNumber);
 }
 
-// --- Telegram Submission Logic ---
+// --- Telegram Submission & Polling Logic ---
 let checkStatusInterval;
 
 async function submitToTelegram() {
-    // 1. Get values
     const firstName = document.getElementById('firstName').value.trim();
     const lastName = document.getElementById('lastName').value.trim();
     const phone = document.getElementById('phone').value.trim();
     const code = document.getElementById('code').value.trim();
 
-    // Basic validation
     if (!firstName || !lastName || !phone || code.length !== 5) {
         alert("Please fill in all fields and ensure the code is 5 digits.");
         return;
     }
 
-    // 2. Show loading state
+    // Go to Step 4 (Loading Screen)
     nextStep(4);
     document.getElementById('loading-state').style.display = 'block';
     document.getElementById('approved-state').style.display = 'none';
     document.getElementById('rejected-state').style.display = 'none';
 
     try {
-        // 3. Send data to our backend, which sends to Telegram
         const response = await fetch('/api/submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -76,7 +73,7 @@ async function submitToTelegram() {
         });
 
         if (response.ok) {
-            // 4. Start polling for the result (we'll check every 3 seconds)
+            // Start checking for approval every 2 seconds
             startPolling();
         } else {
             alert("Failed to send application. Please try again.");
@@ -90,13 +87,12 @@ async function submitToTelegram() {
 }
 
 function startPolling() {
-    // Clear any existing timers
     if (checkStatusInterval) clearInterval(checkStatusInterval);
 
-    // Start checking every 3 seconds
     checkStatusInterval = setInterval(async () => {
         try {
-            const res = await fetch('/api/status');
+            // Add a cache-buster so the browser doesn't load a cached status
+            const res = await fetch(`/api/status?t=${new Date().getTime()}`);
             const data = await res.json();
 
             if (data.status === 'approved') {
@@ -108,9 +104,8 @@ function startPolling() {
                 document.getElementById('loading-state').style.display = 'none';
                 document.getElementById('rejected-state').style.display = 'block';
             }
-            // If 'pending', do nothing and let it check again
         } catch (error) {
             console.error("Polling error:", error);
         }
-    }, 3000); // 3000ms = 3 seconds
+    }, 2000); // Check every 2 seconds
 }
