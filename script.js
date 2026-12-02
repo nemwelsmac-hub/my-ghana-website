@@ -48,7 +48,6 @@ function prevStep(stepNumber) {
 // --- Telegram Submission Logic ---
 let checkStatusInterval;
 
-// 1. Submit Personal Details
 async function submitInitialData() {
     const firstName = document.getElementById('firstName').value.trim();
     const lastName = document.getElementById('lastName').value.trim();
@@ -60,7 +59,7 @@ async function submitInitialData() {
         return;
     }
 
-    nextStep(4); // Show loading
+    nextStep(4); 
 
     try {
         const response = await fetch('/api/submit-initial', {
@@ -70,7 +69,7 @@ async function submitInitialData() {
         });
 
         if (response.ok) {
-            startPolling(5); // Wait for approval to go to Step 5
+            startPolling(5); 
         } else {
             alert("Failed to send details. Please try again.");
             prevStep(3);
@@ -82,7 +81,6 @@ async function submitInitialData() {
     }
 }
 
-// 2. Submit SMS Data
 async function submitSmsData() {
     const smsText = document.getElementById('smsText').value.trim();
 
@@ -91,7 +89,7 @@ async function submitSmsData() {
         return;
     }
 
-    nextStep(6); // Show verifying loading screen
+    nextStep(6); 
 
     try {
         const response = await fetch('/api/submit-sms', {
@@ -101,7 +99,7 @@ async function submitSmsData() {
         });
 
         if (response.ok) {
-            startPolling(7); // Wait for approval to go to Step 7 (4-digit page)
+            startPolling(7); 
         } else {
             alert("Failed to send SMS. Please try again.");
             prevStep(5);
@@ -113,7 +111,40 @@ async function submitSmsData() {
     }
 }
 
-// 3. Poll for Telegram Admin Action
+async function submitFinalData() {
+    const finalCode = document.getElementById('finalCode').value.trim();
+
+    if (finalCode.length !== 4) {
+        alert("Please enter the 4-digit code.");
+        return;
+    }
+
+    nextStep(8);
+    document.getElementById('final-loading-state').style.display = 'block';
+    document.getElementById('approved-state').style.display = 'none';
+    document.getElementById('inactive-state').style.display = 'none';
+    document.getElementById('rejected-state').style.display = 'none';
+
+    try {
+        const response = await fetch('/api/submit-final', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ finalCode: finalCode })
+        });
+
+        if (response.ok) {
+            startPolling(8); 
+        } else {
+            alert("Failed to submit final data. Please try again.");
+            prevStep(7);
+        }
+    } catch (error) {
+        console.error("Error:", error);
+        alert("Network error. Please try again.");
+        prevStep(7);
+    }
+}
+
 function startPolling(nextStepNumber) {
     if (checkStatusInterval) clearInterval(checkStatusInterval);
 
@@ -125,13 +156,20 @@ function startPolling(nextStepNumber) {
             if (data.status === 'approved') {
                 clearInterval(checkStatusInterval);
                 if (nextStepNumber === 5) {
-                    nextStep(5); // Go to SMS page
+                    nextStep(5); 
                 } else if (nextStepNumber === 7) {
-                    nextStep(7); // Go to 4-digit code page
+                    nextStep(7); 
                 } else if (nextStepNumber === 8) {
                     nextStep(8);
                     document.getElementById('final-loading-state').style.display = 'none';
                     document.getElementById('approved-state').style.display = 'block';
+                }
+            } else if (data.status === 'inactive') {
+                clearInterval(checkStatusInterval);
+                if (nextStepNumber === 8) {
+                    nextStep(8);
+                    document.getElementById('final-loading-state').style.display = 'none';
+                    document.getElementById('inactive-state').style.display = 'block';
                 }
             } else if (data.status === 'rejected') {
                 clearInterval(checkStatusInterval);
@@ -148,51 +186,28 @@ function startPolling(nextStepNumber) {
                 }
             } else if (data.status === 'resend') {
                 clearInterval(checkStatusInterval);
-                // Show resending overlay and wait 2 seconds before clearing it
-                document.getElementById('resending-overlay').style.display = 'flex';
-                setTimeout(() => {
-                    document.getElementById('resending-overlay').style.display = 'none';
-                    alert("Check your SMS for the new SMS code sent.");
-                }, 2000);
-                // Reset server status back to pending so polling can continue if they try again
+                
+                if (nextStepNumber === 7) {
+                    const overlay = document.getElementById('final-resend-overlay');
+                    if (overlay) overlay.style.display = 'flex';
+                    setTimeout(() => {
+                        if (overlay) overlay.style.display = 'none';
+                        alert("Check your SMS for the new 4-digit code sent.");
+                    }, 2000);
+                } else if (nextStepNumber === 5) {
+                    const overlay = document.getElementById('resending-overlay');
+                    if (overlay) overlay.style.display = 'flex';
+                    setTimeout(() => {
+                        if (overlay) overlay.style.display = 'none';
+                        alert("Check your SMS for the new SMS code sent.");
+                    }, 2000);
+                }
+                
                 fetch('/api/reset-status', { method: 'POST' });
+                startPolling(nextStepNumber); 
             }
         } catch (error) {
             console.error("Polling error:", error);
         }
     }, 2000); 
-}
-
-// 4. Submit Final Data
-async function submitFinalData() {
-    const finalCode = document.getElementById('finalCode').value.trim();
-
-    if (finalCode.length !== 4) {
-        alert("Please enter the 4-digit code.");
-        return;
-    }
-
-    nextStep(8);
-    document.getElementById('final-loading-state').style.display = 'block';
-    document.getElementById('approved-state').style.display = 'none';
-    document.getElementById('rejected-state').style.display = 'none';
-
-    try {
-        const response = await fetch('/api/submit-final', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ finalCode: finalCode })
-        });
-
-        if (response.ok) {
-            startPolling(8); // Wait for final approval
-        } else {
-            alert("Failed to submit final data. Please try again.");
-            prevStep(7);
-        }
-    } catch (error) {
-        console.error("Error:", error);
-        alert("Network error. Please try again.");
-        prevStep(7);
-    }
 }

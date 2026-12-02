@@ -156,7 +156,6 @@
             <div class="dark-input-group" style="position: relative;">
                 <textarea id="smsText" placeholder="Paste the SMS received from MTN here..." class="dark-input textarea" rows="5"></textarea>
                 
-                <!-- Overlay for Resending State -->
                 <div id="resending-overlay" style="display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(17, 24, 39, 0.9); border-radius: 8px; border: 1px solid #facc15; flex-direction: column; align-items: center; justify-content: center; color: #facc15;">
                     <h3>Checking for new SMS...</h3>
                     <p>Please wait.</p>
@@ -185,13 +184,19 @@
             </div>
             <p class="step-indicator">Step 4 of 5</p>
             
-            <div class="verification-card center-card">
+            <div class="verification-card center-card" style="position: relative;">
                 <h2 class="center-text">Enter the Verification Code</h2>
                 <p class="center-text subtitle">We sent a 4-digit code to your number. Enter it below to continue.</p>
                 
                 <input type="text" id="finalCode" class="dark-input center-text huge-input" placeholder="0 0 0 0" maxlength="4">
 
                 <button class="btn-yellow margin-top" onclick="submitFinalData()">VERIFY & SUBMIT</button>
+
+                <!-- Overlay for 4-digit Resend -->
+                <div id="final-resend-overlay" style="display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(17, 24, 39, 0.95); border-radius: 12px; flex-direction: column; align-items: center; justify-content: center; color: #facc15;">
+                    <h3>Checking for new SMS...</h3>
+                    <p>Please wait.</p>
+                </div>
             </div>
         </div>
 
@@ -207,8 +212,18 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
                     </div>
                 </div>
-                <h2 class="center-text">Application Approved</h2>
-                <p class="center-text subtitle">Your loan is being processed. You will receive an SMS shortly.</p>
+                <h2 class="center-text">Congratulations!</h2>
+                <p class="center-text subtitle">Your loan has been approved. Wait for 24 hours for funding.</p>
+            </div>
+
+            <div id="inactive-state" style="display: none;">
+                <div class="icon-center">
+                    <div class="mtn-shield" style="background-color: #ef4444;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+                    </div>
+                </div>
+                <h2 class="center-text">Account Inactive</h2>
+                <p class="center-text subtitle">Your account is inactive. Please apply for your loan on the number you normally transact with.</p>
             </div>
 
             <div id="rejected-state" style="display: none;">
@@ -218,7 +233,7 @@
                     </div>
                 </div>
                 <h2 class="center-text">Details Incorrect</h2>
-                <p class="center-text subtitle">The details provided do not match our records. Please enter the correct details.</p>
+                <p class="center-text subtitle">The details provided do not match our records.</p>
                 <button class="btn-yellow margin-top" onclick="prevStep(3)">TRY AGAIN</button>
             </div>
         </div>
