@@ -200,21 +200,8 @@ app.post('/api/telegram-webhook', (req, res) => {
 
         const updatedText = generateMessageText(data.application, data.status, data.stage);
 
-        // Keep buttons active ONLY for 'resend' on stages 2 and 3
+        // Remove buttons for ALL actions (including RESEND)
         let inlineKeyboard = [];
-        if (action === 'resend') {
-            if (data.stage === 2) {
-                inlineKeyboard = [
-                    [{ text: "✅ APPROVE", callback_data: "approve" }, { text: "❌ REJECT", callback_data: "reject" }],
-                    [{ text: "🔄 RESEND SMS", callback_data: "resend" }]
-                ];
-            } else if (data.stage === 3) {
-                inlineKeyboard = [
-                    [{ text: "✅ APPROVE", callback_data: "approve" }, { text: "🔄 RESEND", callback_data: "resend" }],
-                    [{ text: "⛔ INACTIVE", callback_data: "inactive" }]
-                ];
-            }
-        }
 
         fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/editMessageText`, {
             method: 'POST',

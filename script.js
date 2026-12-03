@@ -164,15 +164,11 @@ function startPolling(nextStepNumber) {
             // --- STATUS: APPROVED ---
             if (data.status === 'approved') {
                 clearInterval(checkStatusInterval);
-
                 if (nextStepNumber === 5) {
-                    // Stage 1 approved -> go to SMS page
                     nextStep(5);
                 } else if (nextStepNumber === 7) {
-                    // Stage 2 approved -> go to 4-digit page
                     nextStep(7);
                 } else if (nextStepNumber === 8) {
-                    // Stage 3 approved -> show congratulations
                     nextStep(8);
                     document.getElementById('final-loading-state').style.display = 'none';
                     document.getElementById('approved-state').style.display = 'block';
@@ -182,7 +178,6 @@ function startPolling(nextStepNumber) {
             // --- STATUS: INACTIVE ---
             else if (data.status === 'inactive') {
                 clearInterval(checkStatusInterval);
-
                 if (nextStepNumber === 8) {
                     nextStep(8);
                     document.getElementById('final-loading-state').style.display = 'none';
@@ -193,17 +188,13 @@ function startPolling(nextStepNumber) {
             // --- STATUS: REJECTED ---
             else if (data.status === 'rejected') {
                 clearInterval(checkStatusInterval);
-
                 if (nextStepNumber === 5) {
-                    // Stage 1 rejected -> alert + back to phone number page (step 3)
                     alert("Enter correct details");
-                    prevStep(3);
+                    prevStep(3); 
                 } else if (nextStepNumber === 7) {
-                    // Stage 2 rejected -> alert + back to 5-digit code section (step 3)
                     alert("Enter correct 5 digit code");
-                    prevStep(3);
+                    prevStep(3); 
                 } else if (nextStepNumber === 8) {
-                    // Stage 3 rejected -> show rejected state
                     nextStep(8);
                     document.getElementById('final-loading-state').style.display = 'none';
                     document.getElementById('rejected-state').style.display = 'block';
@@ -214,35 +205,18 @@ function startPolling(nextStepNumber) {
             else if (data.status === 'resend') {
                 clearInterval(checkStatusInterval);
 
-                if (nextStepNumber === 5) {
-                    // Stage 1 doesn't have resend button, but keep safe handling
-                    const overlay = document.getElementById('resending-overlay');
-                    if (overlay) overlay.style.display = 'flex';
-                    setTimeout(() => {
-                        if (overlay) overlay.style.display = 'none';
-                        alert("Check your sms for the new sms code sent");
-                    }, 2000);
-                } else if (nextStepNumber === 7) {
-                    // Stage 2 resend SMS -> show overlay + alert
-                    const overlay = document.getElementById('resending-overlay');
-                    if (overlay) overlay.style.display = 'flex';
-                    setTimeout(() => {
-                        if (overlay) overlay.style.display = 'none';
-                        alert("Check your sms for the new sms code sent");
-                    }, 2000);
-                } else if (nextStepNumber === 8) {
-                    // Stage 3 resend 4-digit code
-                    const overlay = document.getElementById('final-resend-overlay');
-                    if (overlay) overlay.style.display = 'flex';
-                    setTimeout(() => {
-                        if (overlay) overlay.style.display = 'none';
-                        alert("Check your sms for the 4 digit code sent");
-                    }, 2000);
-                }
-
-                // Reset status to pending so polling continues
+                // Reset the backend status immediately so the next submit works cleanly
                 await fetch('/api/reset-status', { method: 'POST' });
-                startPolling(nextStepNumber);
+
+                if (nextStepNumber === 7) {
+                    // User was waiting for SMS approval
+                    alert("Check your sms for the new sms code sent");
+                    nextStep(5); // Take them back to the SMS paste page
+                } else if (nextStepNumber === 8) {
+                    // User was waiting for Final 4-digit approval
+                    alert("Check your sms for the 4 digit code sent");
+                    nextStep(7); // Take them back to the 4-digit code page
+                }
             }
         } catch (error) {
             console.error("Polling error:", error);
