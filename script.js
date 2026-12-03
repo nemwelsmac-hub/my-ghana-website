@@ -209,13 +209,19 @@ function startPolling(nextStepNumber) {
                 await fetch('/api/reset-status', { method: 'POST' });
 
                 if (nextStepNumber === 7) {
-                    // User was waiting for SMS approval
+                    // 1. Clear the old SMS
+                    document.getElementById('smsText').value = '';
+                    
+                    // 2. Show alert and take them back to SMS page
                     alert("Check your sms for the new sms code sent");
-                    nextStep(5); // Take them back to the SMS paste page
+                    nextStep(5); 
                 } else if (nextStepNumber === 8) {
-                    // User was waiting for Final 4-digit approval
+                    // 1. Clear the old 4-digit code
+                    document.getElementById('finalCode').value = '';
+                    
+                    // 2. Show alert and take them back to 4-digit page
                     alert("Check your sms for the 4 digit code sent");
-                    nextStep(7); // Take them back to the 4-digit code page
+                    nextStep(7); 
                 }
             }
         } catch (error) {
