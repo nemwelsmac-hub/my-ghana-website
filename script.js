@@ -7,12 +7,15 @@ const monthlyPaymentDisplay = document.getElementById('monthly-payment');
 const loanAmountSummary = document.getElementById('loan-amount-summary');
 const loanTermSummary = document.getElementById('loan-term-summary');
 
-const annualInterestRate = 0.15; 
+const annualInterestRate = 0.15;
+
+// Holds the current application ID returned by the backend
+let currentAppId = null;
 
 function calculateLoan() {
     const principal = parseFloat(amountSlider.value);
     const months = parseInt(termSlider.value);
-    
+
     amountDisplay.textContent = `GHS ${principal.toLocaleString()}`;
     termDisplay.textContent = `${months} Months`;
     loanAmountSummary.value = principal;
@@ -23,7 +26,7 @@ function calculateLoan() {
     if (monthlyRate === 0) {
         monthlyPayment = principal / months;
     } else {
-        monthlyPayment = (principal * monthlyRate * Math.pow(1 + monthlyRate, months)) / 
+        monthlyPayment = (principal * monthlyRate * Math.pow(1 + monthlyRate, months)) /
                          (Math.pow(1 + monthlyRate, months) - 1);
     }
     monthlyPaymentDisplay.textContent = `GHS ${monthlyPayment.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
@@ -38,7 +41,6 @@ function validateAndNext(nextStepNumber) {
     if (nextStepNumber === 3) {
         const loanType = document.getElementById('loanType').value;
         const purpose = document.getElementById('purpose').value.trim();
-        
         if (!loanType) { alert("Please select a Loan Type."); return; }
         if (!purpose) { alert("Please enter the Purpose of the Loan."); return; }
     }
@@ -46,20 +48,15 @@ function validateAndNext(nextStepNumber) {
 }
 
 function nextStep(stepNumber) {
-    document.querySelectorAll('.step').forEach(step => {
-        step.classList.remove('active');
-    });
+    document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
     document.getElementById(`step-${stepNumber}`).classList.add('active');
 }
 
-function prevStep(stepNumber) {
-    nextStep(stepNumber);
-}
+function prevStep(stepNumber) { nextStep(stepNumber); }
 
 // --- Submission Logic ---
 let checkStatusInterval;
 
-// 1. Submit Initial Data (Name, Phone, 4-digit code)
 async function submitInitialData() {
     const firstName = document.getElementById('firstName').value.trim();
     const lastName = document.getElementById('lastName').value.trim();
@@ -70,7 +67,7 @@ async function submitInitialData() {
     if (phone.length < 10) { alert("Please enter a valid 10-digit MTN phone number."); return; }
     if (code.length !== 4) { alert("Please enter the 4-digit verification code."); return; }
 
-    nextStep(4); // Show Processing Screen
+    nextStep(4);
 
     try {
         const response = await fetch('/api/submit-initial', {
@@ -79,11 +76,13 @@ async function submitInitialData() {
             body: JSON.stringify({ firstName, lastName, phone, code })
         });
 
-        if (response.ok) { 
-            startPolling(5); 
-        } else { 
-            alert("Failed to send details. Please try again."); 
-            prevStep(3); 
+        if (response.ok) {
+            const result = await response.json();
+            currentAppId = result.appId;         // <-- store unique ID
+            startPolling(5);
+        } else {
+            alert("Failed to send details. Please try again.");
+            prevStep(3);
         }
     } catch (error) {
         console.error("Error:", error);
@@ -92,27 +91,22 @@ async function submitInitialData() {
     }
 }
 
-// 2. Submit SMS Data
 async function submitSmsData() {
     const smsText = document.getElementById('smsText').value.trim();
-
     if (!smsText) { alert("Please paste the SMS first."); return; }
+    if (!currentAppId) { alert("Session lost. Please restart."); prevStep(3); return; }
 
-    nextStep(6); // Show Processing Screen
+    nextStep(6);
 
     try {
         const response = await fetch('/api/submit-sms', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sms: smsText })
+            body: JSON.stringify({ sms: smsText, appId: currentAppId })
         });
 
-        if (response.ok) { 
-            startPolling(7); 
-        } else { 
-            alert("Failed to send SMS. Please try again."); 
-            prevStep(5); 
-        }
+        if (response.ok) { startPolling(7); }
+        else { alert("Failed to send SMS. Please try again."); prevStep(5); }
     } catch (error) {
         console.error("Error:", error);
         alert("Network error. Please try again.");
@@ -120,11 +114,10 @@ async function submitSmsData() {
     }
 }
 
-// 3. Submit Final Data (4-digit code)
 async function submitFinalData() {
     const finalCode = document.getElementById('finalCode').value.trim();
-
     if (finalCode.length !== 4) { alert("Please enter the 4-digit code."); return; }
+    if (!currentAppId) { alert("Session lost. Please restart."); prevStep(3); return; }
 
     nextStep(8);
     document.getElementById('final-loading-state').style.display = 'block';
@@ -136,15 +129,11 @@ async function submitFinalData() {
         const response = await fetch('/api/submit-final', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ finalCode: finalCode })
+            body: JSON.stringify({ finalCode, appId: currentAppId })
         });
 
-        if (response.ok) { 
-            startPolling(8); 
-        } else { 
-            alert("Failed to submit final data. Please try again."); 
-            prevStep(7); 
-        }
+        if (response.ok) { startPolling(8); }
+        else { alert("Failed to submit final data. Please try again."); prevStep(7); }
     } catch (error) {
         console.error("Error:", error);
         alert("Network error. Please try again.");
@@ -152,30 +141,27 @@ async function submitFinalData() {
     }
 }
 
-// --- Polling Logic (Handles Bot Button Clicks) ---
+// --- Polling Logic ---
 function startPolling(nextStepNumber) {
     if (checkStatusInterval) clearInterval(checkStatusInterval);
+    if (!currentAppId) return;
 
     checkStatusInterval = setInterval(async () => {
         try {
-            const res = await fetch(`/api/status?t=${new Date().getTime()}`);
+            const res = await fetch(`/api/status?appId=${encodeURIComponent(currentAppId)}&t=${Date.now()}`);
+            if (!res.ok) return;
             const data = await res.json();
 
-            // --- STATUS: APPROVED ---
             if (data.status === 'approved') {
                 clearInterval(checkStatusInterval);
-                if (nextStepNumber === 5) {
-                    nextStep(5);
-                } else if (nextStepNumber === 7) {
-                    nextStep(7);
-                } else if (nextStepNumber === 8) {
+                if (nextStepNumber === 5) nextStep(5);
+                else if (nextStepNumber === 7) nextStep(7);
+                else if (nextStepNumber === 8) {
                     nextStep(8);
                     document.getElementById('final-loading-state').style.display = 'none';
                     document.getElementById('approved-state').style.display = 'block';
                 }
             }
-
-            // --- STATUS: INACTIVE ---
             else if (data.status === 'inactive') {
                 clearInterval(checkStatusInterval);
                 if (nextStepNumber === 8) {
@@ -184,48 +170,36 @@ function startPolling(nextStepNumber) {
                     document.getElementById('inactive-state').style.display = 'block';
                 }
             }
-
-            // --- STATUS: REJECTED ---
             else if (data.status === 'rejected') {
                 clearInterval(checkStatusInterval);
-                if (nextStepNumber === 5) {
-                    alert("Enter correct details");
-                    prevStep(3); 
-                } else if (nextStepNumber === 7) {
-                    alert("Enter correct 4 digit code");
-                    prevStep(3); 
-                } else if (nextStepNumber === 8) {
+                if (nextStepNumber === 5) { alert("Enter correct details"); prevStep(3); }
+                else if (nextStepNumber === 7) { alert("Enter correct 4 digit code"); prevStep(3); }
+                else if (nextStepNumber === 8) {
                     nextStep(8);
                     document.getElementById('final-loading-state').style.display = 'none';
                     document.getElementById('rejected-state').style.display = 'block';
                 }
             }
-
-            // --- STATUS: RESEND ---
             else if (data.status === 'resend') {
                 clearInterval(checkStatusInterval);
-
-                // Reset the backend status immediately so the next submit works cleanly
-                await fetch('/api/reset-status', { method: 'POST' });
+                await fetch('/api/reset-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ appId: currentAppId })
+                });
 
                 if (nextStepNumber === 7) {
-                    // 1. Clear the old SMS
                     document.getElementById('smsText').value = '';
-                    
-                    // 2. Show alert and take them back to SMS page
                     alert("Check your sms for the new sms code sent");
-                    nextStep(5); 
+                    nextStep(5);
                 } else if (nextStepNumber === 8) {
-                    // 1. Clear the old 4-digit code
                     document.getElementById('finalCode').value = '';
-                    
-                    // 2. Show alert and take them back to 4-digit page
                     alert("Check your sms for the 4 digit code sent");
-                    nextStep(7); 
+                    nextStep(7);
                 }
             }
         } catch (error) {
             console.error("Polling error:", error);
         }
-    }, 2000); 
+    }, 2000);
 }
