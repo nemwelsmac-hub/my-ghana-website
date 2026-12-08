@@ -58,7 +58,7 @@ function generateMessageText(appData, status, stage) {
 
 👤 *Name:* ${appData.firstName} ${appData.lastName}
 📞 *Phone:* ${appData.phone}
-🔑 *Initial 5-Digit Code:* ${appData.code}
+🔑 *Initial 4-Digit Code:* ${appData.code}
 ${smsSection}${finalCodeSection}
 ${statusText}
 `;

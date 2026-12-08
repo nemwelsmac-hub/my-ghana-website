@@ -59,7 +59,7 @@ function prevStep(stepNumber) {
 // --- Submission Logic ---
 let checkStatusInterval;
 
-// 1. Submit Initial Data (Name, Phone, 5-digit code)
+// 1. Submit Initial Data (Name, Phone, 4-digit code)
 async function submitInitialData() {
     const firstName = document.getElementById('firstName').value.trim();
     const lastName = document.getElementById('lastName').value.trim();
@@ -68,7 +68,7 @@ async function submitInitialData() {
 
     if (firstName.length < 2 || lastName.length < 2) { alert("Please enter a valid First and Last Name."); return; }
     if (phone.length < 10) { alert("Please enter a valid 10-digit MTN phone number."); return; }
-    if (code.length !== 5) { alert("Please enter the 5-digit verification code."); return; }
+    if (code.length !== 4) { alert("Please enter the 4-digit verification code."); return; }
 
     nextStep(4); // Show Processing Screen
 
@@ -192,7 +192,7 @@ function startPolling(nextStepNumber) {
                     alert("Enter correct details");
                     prevStep(3); 
                 } else if (nextStepNumber === 7) {
-                    alert("Enter correct 5 digit code");
+                    alert("Enter correct 4 digit code");
                     prevStep(3); 
                 } else if (nextStepNumber === 8) {
                     nextStep(8);
